@@ -65,6 +65,7 @@ public final class Port {
     public static final String KEY_ADV_UNLOCK_SCALE = "hn_port_adv_unlock_scale"; // float = 自定义解锁动画起始尺寸 (0.5-4), 未设置(NaN) = stock
     public static final String KEY_ADV_UNLOCK_ANCHOR = "hn_port_adv_unlock_anchor"; // float = 自定义解锁动画缩放锚点 (0-1 屏高比例), 默认 0.3
     public static final String KEY_ADV_UNLOCK_DELAY = "hn_port_adv_unlock_delay"; // float = 自定义解锁动画分组透明度延时 (0-60ms), 未设置(NaN) = stock(30ms)
+    public static final String KEY_HOME_UNLOCK = "hn_port_home_unlock"; // 1 = 解除荣耀默认桌面锁定/允许禁用桌面与第三方设为默认 (system_server hook)
 
     private static volatile Context sAppCtx;
 
@@ -79,8 +80,15 @@ public final class Port {
             Context r = (Context) at.getMethod("currentApplication").invoke(null);
             if (r != null) {
                 sAppCtx = r;
+                return r;
             }
-            return r;
+            // system_server 没有 Application：临时退回 system context，且不缓存，
+            // 避免普通应用进程在 Application 尚未创建时误缓存 system context。
+            Object thread = at.getMethod("currentActivityThread").invoke(null);
+            if (thread != null) {
+                return (Context) at.getMethod("getSystemContext").invoke(thread);
+            }
+            return null;
         } catch (Throwable t) {
             return null;
         }

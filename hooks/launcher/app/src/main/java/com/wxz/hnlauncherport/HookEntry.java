@@ -10,6 +10,15 @@ public class HookEntry implements IXposedHookLoadPackage {
 
     @Override
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam lpparam) throws Throwable {
+        if ("android".equals(lpparam.packageName)) {
+            Port.log("loaded in system_server process=" + lpparam.processName);
+            try {
+                com.wxz.hnlauncherport.home.HomeUnlockHooks.install(lpparam.classLoader);
+            } catch (Throwable t) {
+                Port.log("HomeUnlockHooks install failed", t);
+            }
+            return;
+        }
         if (AOD_PKG.equals(lpparam.packageName)) {
             Port.log("loaded in aod process=" + lpparam.processName);
             try {

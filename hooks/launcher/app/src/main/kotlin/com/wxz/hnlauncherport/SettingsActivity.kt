@@ -418,6 +418,18 @@ private fun SettingsScreen() {
                     SettingsSection("外观") {
                         lookRows.forEach { row -> SettingsSwitchItem(row, secure) }
                     }
+                    SettingsSection("杂项") {
+                        SettingsSwitchItem(ToggleRow(
+                            "解除默认桌面限制",
+                            "允许将第三方桌面设为默认（需软重启）",
+                            Port.KEY_HOME_UNLOCK
+                        ), secure)
+                        RootDisableItem(
+                            title = "禁用荣耀桌面",
+                            subtitle = "开关一次启用第三方桌面（需ROOT权限；需确保已安装第三方桌面）",
+                            pkg = "com.hihonor.android.launcher"
+                        )
+                    }
                 }
                 else -> {
                     if (!secure) {
@@ -1132,7 +1144,7 @@ private fun RootDisableItem(title: String, subtitle: String, pkg: String) {
                 Toast.makeText(context, if (on) "正在禁用…" else "正在恢复…", Toast.LENGTH_SHORT).show()
                 Thread {
                     val ok = runRootCmd(
-                        if (on) "pm disable-user --user 0 $pkg" else "pm enable $pkg"
+                        if (on) "pm disable --user 0 $pkg" else "pm enable $pkg"
                     )
                     val disabled = isPkgDisabled(pkg)
                     android.os.Handler(context.mainLooper).post {
