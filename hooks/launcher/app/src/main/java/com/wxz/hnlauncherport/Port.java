@@ -31,7 +31,7 @@ public final class Port {
     public static final String KEY_CAPSULE_RECONCILE = "hn_port_capsule_reconcile"; // 1 = 灵动胶囊状态刷新: reShow guard + 1000ms 对账
     public static final String KEY_BLUR = "hn_port_blur";           // 1 = force transition blur on all models
     public static final String KEY_ICON_HIDE = "hn_port_icon_hide"; // 1 = hide launching icon during app-open anim (large-folder fix)
-    public static final String KEY_WIN_SCALE = "hn_port_win_scale"; // 1 = V17-style swipe-up window trajectory (converge toward W/2, 0.3H)
+    public static final String KEY_WIN_SCALE = "hn_port_win_scale"; // 1 = V17-style swipe-up window trajectory (converge toward W/2, 0.3H); 默认 off, 设置项已注释
     public static final String KEY_KEEP_HIBOARD = "hn_port_keep_hiboard"; // 1 = 返家保持负一屏/资源库, 进后台才退出
     public static final String KEY_HIBOARD_SINK = "hn_port_hiboard_sink"; // 1 = 进入负一屏时桌面下沉 (缩小+淡出, 资源库同款)
     public static final String KEY_ONESTEP_THRESHOLD = "hn_port_onestep_threshold"; // 1 = swipe小窗/分屏阈值 0.8/0.75 横0.3H竖0.5H, 松手需停顿
@@ -95,10 +95,20 @@ public final class Port {
     }
 
     /**
+     * 默认 off 的开关（设置项已从 UI 注释，忽略 Settings.Global 残留的旧值，恒按关闭处理）：
+     * KEY_WIN_SCALE = 锚点优化。
+     */
+    private static final java.util.Set<String> DEFAULT_OFF_KEYS =
+            java.util.Collections.singleton(KEY_WIN_SCALE);
+
+    /**
      * Cheap feature-flag read: Settings.Global keeps a per-process name-value
      * cache, so repeated getInt calls do not hit binder after the first fetch.
      */
     public static boolean on(String key) {
+        if (DEFAULT_OFF_KEYS.contains(key)) {
+            return false;
+        }
         Context c = appContext();
         if (c == null) {
             return false;
